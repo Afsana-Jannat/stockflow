@@ -106,6 +106,43 @@ function renderTopSellingProducts(orders) {
 
     const maxUnits = Math.max(...topSellers.map((item) => item.unitsSold), 1);
 
+    const getSellerIcon = (idx) => {
+        if (idx === 0) {
+            return `
+                <span class="seller-icon-badge tier-gold" title="Top Seller" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                        <path d="M4 22h16"/>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                    </svg>
+                </span>
+            `;
+        }
+        if (idx === 1) {
+            return `
+                <span class="seller-icon-badge tier-silver" title="High Demand" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                        <polyline points="16 7 22 7 22 13"/>
+                    </svg>
+                </span>
+            `;
+        }
+        return `
+            <span class="seller-icon-badge tier-bronze" title="Popular Product" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m7.5 4.27 9 5.15"/>
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                    <path d="m3.3 7 8.7 5 8.7-5"/>
+                    <path d="M12 22V12"/>
+                </svg>
+            </span>
+        `;
+    };
+
     container.innerHTML = `
         <div class="compact-list">
             ${topSellers
@@ -113,7 +150,7 @@ function renderTopSellingProducts(orders) {
                     const percent = Math.round((item.unitsSold / maxUnits) * 100);
                     return `
                         <div class="compact-item">
-                            <span class="rank-pill">#${idx + 1}</span>
+                            ${getSellerIcon(idx)}
                             <div class="compact-item-main">
                                 <div class="cell-primary">${escapeHTML(item.name)} <span class="cell-sub">(${escapeHTML(item.sku)})</span></div>
                                 <div class="seller-bar-track">
