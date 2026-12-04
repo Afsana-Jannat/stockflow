@@ -155,6 +155,10 @@ function initApp() {
 
     document.getElementById("sidebar-backdrop")?.addEventListener("click", closeMobileSidebar);
 
+    window.addEventListener("stockflow:data-changed", () => {
+        updateTopbarAlerts();
+    });
+
     document.getElementById("reset-demo-btn")?.addEventListener("click", async () => {
         const confirmed = await showConfirmModal({
             title: "Reset Demo Data",

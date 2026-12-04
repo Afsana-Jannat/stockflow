@@ -603,6 +603,37 @@ body {
     min-height: 16px;
 }
 
+.input.input-invalid,
+.select.input-invalid {
+    border-color: var(--danger);
+}
+
+.sku-code {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--text);
+}
+
+.cell-primary {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.cell-sub {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.results-meta {
+    font-size: 13px;
+    color: var(--muted);
+}
+
 /* Modals */
 .modal-overlay {
     position: fixed;
