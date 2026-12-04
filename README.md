@@ -72,6 +72,13 @@ stockflow/
 ├── README.md
 ├── AI_USAGE.md
 ├── screenshots/
+│   ├── dashboard.png
+│   ├── products.png
+│   ├── inventory.png
+│   ├── orders.png
+│   ├── activity.png
+│   ├── dark-mode.png
+│   ├── mobile.png
 │   └── localstorage.png
 └── assets/
     ├── css/
@@ -116,6 +123,11 @@ Then open the printed `http://localhost:...` URL in your browser.
 
 | View | Screenshot |
 | --- | --- |
+| Dashboard Overview (Light Mode) | ![Dashboard Overview](screenshots/dashboard.png) |
+| Product Management & Catalog | ![Product Management](screenshots/products.png) |
+| Inventory & Stock Adjustment History | ![Inventory Management](screenshots/inventory.png) |
+| Order Management & Status Flow | ![Order Management](screenshots/orders.png) |
+| System Activity Log | ![Activity Log](screenshots/activity.png) |
+| Dark Mode Theme | ![Dark Mode](screenshots/dark-mode.png) |
+| Mobile Responsive View (`390px`) | ![Mobile View](screenshots/mobile.png) |
 | LocalStorage Persistence | ![LocalStorage Data](screenshots/localstorage.png) |
-
-*(Add desktop and mobile screenshots of Dashboard, Products, Inventory, Orders, Activity Log, and Dark Mode into `screenshots/` and link them here before final submission.)*
