@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StockFlow - Smart Inventory and Order Management System">
+    <title>StockFlow | Smart Inventory & Order Management</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <div class="brand-logo" aria-hidden="true">SF</div>
+                    <div>
+                        <h2>StockFlow</h2>
+                        <span>Inventory & Orders</span>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <button type="button" class="nav-link active" data-section="dashboard">
+                        <span class="nav-dot" aria-hidden="true"></span>
+                        Dashboard
+                    </button>
+
+                    <button type="button" class="nav-link" data-section="products">
+                        <span class="nav-dot" aria-hidden="true"></span>
+                        Products
+                    </button>
+
+                    <button type="button" class="nav-link" data-section="inventory">
+                        <span class="nav-dot" aria-hidden="true"></span>
+                        Inventory
+                    </button>
+
+                    <button type="button" class="nav-link" data-section="orders">
+                        <span class="nav-dot" aria-hidden="true"></span>
+                        Orders
+                    </button>
+
+                    <button type="button" class="nav-link" data-section="activity">
+                        <span class="nav-dot" aria-hidden="true"></span>
+                        Activity Log
+                    </button>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <button type="button" id="reset-demo-btn" class="btn btn-sidebar-reset">
+                    Reset Demo Data
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button
+                        type="button"
+                        id="sidebar-toggle"
+                        class="icon-btn mobile-only"
+                        aria-label="Open navigation menu"
+                        aria-expanded="false"
+                    >
+                        ☰
+                    </button>
+                    <div>
+                        <h1 id="page-title">Dashboard</h1>
+                        <p id="page-subtitle">Real-time business overview & alerts</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button
+                        type="button"
+                        id="low-stock-alert-btn"
+                        class="alert-pill"
+                        title="View low-stock and out-of-stock products"
+                    >
+                        <span class="alert-dot" aria-hidden="true"></span>
+                        <span id="low-stock-alert-text">0 Low Stock</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="theme-toggle"
+                        class="icon-btn"
+                        aria-label="Toggle dark mode"
+                        title="Toggle dark mode"
+                    >
+                        🌙
+                    </button>
+
+                    <div class="admin-info">
+                        <span class="admin-avatar" aria-hidden="true">A</span>
+                        <span>Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="page-section active">
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <p>Total Products</p>
+                        <h3 id="total-products">0</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>Total Orders</p>
+                        <h3 id="total-orders">0</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>Total Revenue</p>
+                        <h3 id="total-revenue">৳0</h3>
+                    </article>
+
+                    <article class="stat-card">
+                        <p>Low / Out of Stock</p>
+                        <h3 id="low-stock-count">0</h3>
+                    </article>
+                </div>
+
+                <div id="dashboard-alert-banner"></div>
+
+                <div class="dashboard-grid">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Recent Orders</h3>
+                        </div>
+                        <div id="recent-orders"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Top Selling Products</h3>
+                        </div>
+                        <div id="top-products"></div>
+                    </div>
+                </div>
+
+                <div class="panel mt-20">
+                    <div class="panel-header">
+                        <h3>Low-Stock &amp; Out-of-Stock Watchlist</h3>
+                    </div>
+                    <div id="dashboard-low-stock"></div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products" class="page-section">
+                <div id="products-content"></div>
+            </section>
+
+            <!-- Inventory Section -->
+            <section id="inventory" class="page-section">
+                <div id="inventory-content"></div>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders" class="page-section">
+                <div id="orders-content"></div>
+            </section>
+
+            <!-- Activity Log Section -->
+            <section id="activity" class="page-section">
+                <div id="activity-content"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Reusable Form / Detail Modal -->
+    <div id="app-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="app-modal-title">Modal</h3>
+                <button type="button" id="app-modal-close" class="modal-close" aria-label="Close modal">&times;</button>
+            </div>
+            <div id="app-modal-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Reusable Confirmation Modal -->
+    <div id="confirm-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+        <div class="modal-dialog modal-dialog-sm">
+            <div class="modal-header">
+                <h3 id="confirm-modal-title">Confirm Action</h3>
+                <button type="button" id="confirm-modal-close" class="modal-close" aria-label="Close confirmation">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-modal-message" class="confirm-message"></p>
+                <div class="modal-footer">
+                    <button type="button" id="confirm-modal-cancel" class="btn btn-secondary">Cancel</button>
+                    <button type="button" id="confirm-modal-accept" class="btn btn-danger">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="assets/js/app.js"></script>
+</body>
+
+</html>
