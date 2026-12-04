@@ -9,6 +9,7 @@ import {
 import {
     closeFormModal,
     escapeHTML,
+    exportCSV,
     formatCurrency,
     formatDateTime,
     openFormModal,
@@ -498,6 +499,8 @@ function openCreateOrderModal() {
                 });
 
                 totalEl.textContent = formatCurrency(grandTotal);
+                const itemsErrorEl = form.querySelector('[data-error-for="items"]');
+                if (itemsErrorEl) itemsErrorEl.textContent = "";
             };
 
             const appendRow = () => {
@@ -884,6 +887,9 @@ function mountOrdersShell(container) {
             </div>
 
             <div class="action-group">
+                <button type="button" id="export-orders-csv-btn" class="btn btn-secondary">
+                    Export CSV
+                </button>
                 <button type="button" id="create-order-btn" class="btn btn-primary">
                     + Create Order
                 </button>
@@ -924,6 +930,30 @@ function mountOrdersShell(container) {
     });
 
     createBtn?.addEventListener("click", openCreateOrderModal);
+
+    document
+        .getElementById("export-orders-csv-btn")
+        ?.addEventListener("click", () => {
+            const orders = getFilteredOrders(getData(STORAGE_KEYS.ORDERS));
+            if (orders.length === 0) {
+                showToast("No orders to export.", "warning");
+                return;
+            }
+            exportCSV(
+                `stockflow-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+                ["Order ID", "Customer Name", "Customer Email", "Items Count", "Total Amount", "Status", "Created At"],
+                orders.map((o) => [
+                    o.id,
+                    o.customerName,
+                    o.customerEmail || "",
+                    (o.items || []).reduce((sum, i) => sum + Number(i.quantity || 0), 0),
+                    o.totalAmount,
+                    o.status,
+                    o.createdAt,
+                ])
+            );
+            showToast(`Exported ${orders.length} order(s) to CSV.`, "success");
+        });
 
     tableRegion?.addEventListener("click", (event) => {
         const viewBtn = event.target.closest("[data-view-order]");

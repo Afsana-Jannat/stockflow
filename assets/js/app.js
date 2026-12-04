@@ -159,6 +159,12 @@ function initApp() {
         updateTopbarAlerts();
     });
 
+    window.addEventListener("stockflow:navigate", (event) => {
+        if (event.detail?.section) {
+            navigateTo(event.detail.section);
+        }
+    });
+
     document.getElementById("reset-demo-btn")?.addEventListener("click", async () => {
         const confirmed = await showConfirmModal({
             title: "Reset Demo Data",

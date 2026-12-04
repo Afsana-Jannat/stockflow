@@ -110,6 +110,9 @@ export function showConfirmModal({
 
     return new Promise((resolve) => {
         const cleanup = (result) => {
+            if (document.activeElement && modal.contains(document.activeElement)) {
+                document.activeElement.blur();
+            }
             modal.classList.remove("open");
             modal.setAttribute("aria-hidden", "true");
             confirmBtn.removeEventListener("click", onConfirm);
@@ -157,6 +160,9 @@ export function closeFormModal() {
     const modal = document.getElementById("app-modal");
     const bodyEl = document.getElementById("app-modal-body");
     if (!modal) return;
+    if (document.activeElement && modal.contains(document.activeElement)) {
+        document.activeElement.blur();
+    }
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
     if (bodyEl) bodyEl.innerHTML = "";
@@ -189,4 +195,80 @@ export function renderLoadingState(message = "Loading data...") {
             <span>${escapeHTML(message)}</span>
         </div>
     `;
+}
+
+function escapeCSVCell(value) {
+    const str = String(value ?? "");
+    if (/[",\n\r]/.test(str)) {
+        return `"${str.replaceAll('"', '""')}"`;
+    }
+    return str;
+}
+
+export function exportCSV(filename, headers, rows) {
+    const lines = [
+        headers.map(escapeCSVCell).join(","),
+        ...rows.map((row) => row.map(escapeCSVCell).join(",")),
+    ];
+    const csvContent = lines.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+export function parseCSV(text) {
+    const rows = [];
+    let currentRow = [];
+    let currentCell = "";
+    let inQuotes = false;
+
+    const input = String(text ?? "").replace(/^\uFEFF/, "");
+
+    for (let i = 0; i < input.length; i += 1) {
+        const char = input[i];
+        const nextChar = input[i + 1];
+
+        if (inQuotes) {
+            if (char === '"' && nextChar === '"') {
+                currentCell += '"';
+                i += 1;
+            } else if (char === '"') {
+                inQuotes = false;
+            } else {
+                currentCell += char;
+            }
+        } else if (char === '"') {
+            inQuotes = true;
+        } else if (char === ",") {
+            currentRow.push(currentCell.trim());
+            currentCell = "";
+        } else if (char === "\r" && nextChar === "\n") {
+            currentRow.push(currentCell.trim());
+            if (currentRow.some((cell) => cell !== "")) rows.push(currentRow);
+            currentRow = [];
+            currentCell = "";
+            i += 1;
+        } else if (char === "\n" || char === "\r") {
+            currentRow.push(currentCell.trim());
+            if (currentRow.some((cell) => cell !== "")) rows.push(currentRow);
+            currentRow = [];
+            currentCell = "";
+        } else {
+            currentCell += char;
+        }
+    }
+
+    currentRow.push(currentCell.trim());
+    if (currentRow.some((cell) => cell !== "")) {
+        rows.push(currentRow);
+    }
+
+    return rows;
 }

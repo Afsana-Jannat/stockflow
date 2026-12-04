@@ -8,6 +8,7 @@ import {
 import {
     closeFormModal,
     escapeHTML,
+    exportCSV,
     formatDateTime,
     getStockStatus,
     openFormModal,
@@ -675,6 +676,12 @@ function mountInventoryShell(container) {
                     <option value="all">All Categories</option>
                 </select>
             </div>
+
+            <div class="action-group">
+                <button type="button" id="export-inventory-csv-btn" class="btn btn-secondary">
+                    Export Report (CSV)
+                </button>
+            </div>
         </div>
 
         <div class="panel">
@@ -726,6 +733,32 @@ function mountInventoryShell(container) {
         filterState.category = event.target.value;
         renderInventoryTable();
     });
+
+    document
+        .getElementById("export-inventory-csv-btn")
+        ?.addEventListener("click", () => {
+            const products = getData(STORAGE_KEYS.PRODUCTS);
+            const filtered = getFilteredProducts(products);
+            if (filtered.length === 0) {
+                showToast("No inventory items to export.", "warning");
+                return;
+            }
+            exportCSV(
+                `stockflow-inventory-${new Date().toISOString().slice(0, 10)}.csv`,
+                ["ID", "Name", "SKU", "Category", "Price", "Current Stock", "Low Threshold", "Status"],
+                filtered.map((p) => [
+                    p.id,
+                    p.name,
+                    p.sku,
+                    p.category,
+                    p.price,
+                    p.stock,
+                    p.lowStockThreshold,
+                    getStockStatus(p).label,
+                ])
+            );
+            showToast(`Exported ${filtered.length} inventory item(s) to CSV.`, "success");
+        });
 
     movementSearchInput?.addEventListener("input", (event) => {
         filterState.movementSearch = event.target.value;

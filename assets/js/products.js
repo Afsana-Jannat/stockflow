@@ -9,9 +9,11 @@ import {
 import {
     closeFormModal,
     escapeHTML,
+    exportCSV,
     formatCurrency,
     getStockStatus,
     openFormModal,
+    parseCSV,
     renderEmptyState,
     showConfirmModal,
     showToast,
@@ -434,6 +436,212 @@ async function handleDeleteProduct(productId) {
     emitDataChanged();
 }
 
+function handleExportProductsCSV() {
+    const products = getFilteredAndSortedProducts(getData(STORAGE_KEYS.PRODUCTS));
+    if (products.length === 0) {
+        showToast("No products to export.", "warning");
+        return;
+    }
+
+    exportCSV(
+        `stockflow-products-${new Date().toISOString().slice(0, 10)}.csv`,
+        ["ID", "Name", "SKU", "Category", "Price", "Stock", "LowStockThreshold"],
+        products.map((p) => [
+            p.id,
+            p.name,
+            p.sku,
+            p.category,
+            p.price,
+            p.stock,
+            p.lowStockThreshold,
+        ])
+    );
+    showToast(`Exported ${products.length} product(s) to CSV.`, "success");
+}
+
+function openImportProductsModal() {
+    openFormModal({
+        title: "Import Products from CSV",
+        bodyHTML: `
+            <form id="import-csv-form" novalidate>
+                <div class="form-grid">
+                    <div class="form-field full-width">
+                        <p class="cell-sub">
+                            Required CSV columns: <strong>name, sku, category, price, stock, lowStockThreshold</strong>
+                        </p>
+                    </div>
+
+                    <div class="form-field full-width">
+                        <label for="csv-file-input">Select CSV File *</label>
+                        <input
+                            id="csv-file-input"
+                            type="file"
+                            accept=".csv,text/csv"
+                            class="input"
+                            required
+                        />
+                        <span class="form-error" data-error-for="csvFile"></span>
+                    </div>
+                </div>
+
+                <div id="import-result-region"></div>
+
+                <div class="modal-footer">
+                    <button type="button" id="download-sample-csv-btn" class="btn btn-secondary">
+                        Download Sample CSV
+                    </button>
+                    <button type="button" id="import-close-btn" class="btn btn-secondary">
+                        Close
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Import Products
+                    </button>
+                </div>
+            </form>
+        `,
+        onMount: (bodyEl) => {
+            const form = bodyEl.querySelector("#import-csv-form");
+            const fileInput = bodyEl.querySelector("#csv-file-input");
+            const errorEl = bodyEl.querySelector('[data-error-for="csvFile"]');
+            const resultEl = bodyEl.querySelector("#import-result-region");
+            const sampleBtn = bodyEl.querySelector("#download-sample-csv-btn");
+            const closeBtn = bodyEl.querySelector("#import-close-btn");
+
+            closeBtn?.addEventListener("click", closeFormModal);
+
+            sampleBtn?.addEventListener("click", () => {
+                exportCSV(
+                    "stockflow-products-sample.csv",
+                    ["name", "sku", "category", "price", "stock", "lowStockThreshold"],
+                    [
+                        ["Ergonomic Mouse Pad", "EMP-101", "Accessories", "450", "30", "8"],
+                        ["27-inch Monitor", "MON-202", "Electronics", "18500", "6", "3"],
+                    ]
+                );
+                showToast("Sample CSV template downloaded.", "info");
+            });
+
+            form?.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                errorEl.textContent = "";
+                resultEl.innerHTML = "";
+
+                const file = fileInput?.files?.[0];
+                if (!file) {
+                    errorEl.textContent = "Please choose a .csv file first.";
+                    return;
+                }
+
+                const text = await file.text();
+                const rows = parseCSV(text);
+                if (rows.length < 2) {
+                    errorEl.textContent = "CSV must contain a header row and at least one product row.";
+                    return;
+                }
+
+                const normalizeHeader = (h) =>
+                    String(h || "")
+                        .trim()
+                        .toLowerCase()
+                        .replace(/[\s_-]+/g, "");
+
+                const headers = rows[0].map(normalizeHeader);
+                const colIndex = {
+                    name: headers.indexOf("name"),
+                    sku: headers.indexOf("sku"),
+                    category: headers.indexOf("category"),
+                    price: headers.indexOf("price"),
+                    stock: headers.indexOf("stock"),
+                    lowStockThreshold: headers.indexOf("lowstockthreshold"),
+                };
+
+                const missingCols = Object.entries(colIndex)
+                    .filter(([, idx]) => idx === -1)
+                    .map(([key]) => key);
+
+                if (missingCols.length > 0) {
+                    errorEl.textContent = `Missing required column(s): ${missingCols.join(", ")}`;
+                    return;
+                }
+
+                const existingProducts = getData(STORAGE_KEYS.PRODUCTS);
+                const workingProducts = [...existingProducts];
+                const imported = [];
+                const rowErrors = [];
+                const now = new Date().toISOString();
+
+                for (let r = 1; r < rows.length; r += 1) {
+                    const row = rows[r];
+                    const rawValues = {
+                        name: row[colIndex.name] ?? "",
+                        sku: row[colIndex.sku] ?? "",
+                        category: row[colIndex.category] ?? "",
+                        price: String(row[colIndex.price] ?? "").trim(),
+                        stock: String(row[colIndex.stock] ?? "").trim(),
+                        lowStockThreshold: String(row[colIndex.lowStockThreshold] ?? "").trim(),
+                    };
+
+                    const check = validateProductInput(rawValues, workingProducts, null);
+                    if (!check.isValid) {
+                        const reasons = Object.values(check.errors).join(" ");
+                        rowErrors.push(`Row ${r + 1}: ${reasons}`);
+                        continue;
+                    }
+
+                    const newProduct = {
+                        id: generateId("PRD"),
+                        ...check.sanitized,
+                        createdAt: now,
+                        updatedAt: now,
+                    };
+
+                    workingProducts.unshift(newProduct);
+                    imported.push(newProduct);
+
+                    if (newProduct.stock > 0) {
+                        addStockMovement({
+                            productId: newProduct.id,
+                            productName: newProduct.name,
+                            sku: newProduct.sku,
+                            previousStock: 0,
+                            change: newProduct.stock,
+                            newStock: newProduct.stock,
+                            reason: "Imported via CSV",
+                        });
+                    }
+                }
+
+                if (imported.length > 0) {
+                    saveData(STORAGE_KEYS.PRODUCTS, workingProducts);
+                    addActivity(
+                        `Imported ${imported.length} product(s) from CSV (${rowErrors.length} skipped)`,
+                        "product"
+                    );
+                    syncCategorySelect();
+                    renderProductsTable();
+                    emitDataChanged();
+                    showToast(`Imported ${imported.length} product(s) from CSV.`, "success");
+                } else {
+                    showToast("No valid rows were imported from CSV.", "warning");
+                }
+
+                const errorsListHTML = rowErrors.length
+                    ? `<ul class="import-error-list">${rowErrors
+                          .map((msg) => `<li>${escapeHTML(msg)}</li>`)
+                          .join("")}</ul>`
+                    : "";
+
+                resultEl.innerHTML = `
+                    <div class="import-summary-box">
+                        <strong>Import Summary:</strong> ${imported.length} imported, ${rowErrors.length} skipped.
+                        ${errorsListHTML}
+                    </div>
+                `;
+            });
+        },
+    });
+}
+
 function syncCategorySelect() {
     const categorySelect = document.getElementById("product-category-filter");
     if (!categorySelect) return;
@@ -602,6 +810,12 @@ function mountProductsShell(container) {
             </div>
 
             <div class="action-group">
+                <button type="button" id="import-products-csv-btn" class="btn btn-secondary">
+                    Import CSV
+                </button>
+                <button type="button" id="export-products-csv-btn" class="btn btn-secondary">
+                    Export CSV
+                </button>
                 <button type="button" id="add-product-btn" class="btn btn-primary">
                     + Add Product
                 </button>
@@ -621,6 +835,8 @@ function mountProductsShell(container) {
     const categorySelect = document.getElementById("product-category-filter");
     const sortSelect = document.getElementById("product-sort-select");
     const addBtn = document.getElementById("add-product-btn");
+    const importCsvBtn = document.getElementById("import-products-csv-btn");
+    const exportCsvBtn = document.getElementById("export-products-csv-btn");
     const tableRegion = document.getElementById("products-table-region");
 
     if (sortSelect) sortSelect.value = filterState.sort;
@@ -641,6 +857,8 @@ function mountProductsShell(container) {
     });
 
     addBtn?.addEventListener("click", () => openProductFormModal());
+    importCsvBtn?.addEventListener("click", openImportProductsModal);
+    exportCsvBtn?.addEventListener("click", handleExportProductsCSV);
 
     tableRegion?.addEventListener("click", (event) => {
         const editBtn = event.target.closest("[data-edit-product]");

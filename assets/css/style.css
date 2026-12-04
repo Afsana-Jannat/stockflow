@@ -757,6 +757,79 @@ body {
     }
 }
 
+/* Dashboard Lists & Top Sellers */
+.compact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.compact-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-alt);
+}
+
+.compact-item-main {
+    min-width: 0;
+    flex: 1;
+}
+
+.compact-item-right {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.rank-pill {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.seller-bar-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    margin-top: 6px;
+    overflow: hidden;
+}
+
+.seller-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+}
+
+.import-summary-box {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.import-error-list {
+    margin-top: 8px;
+    padding-left: 18px;
+    color: var(--danger);
+    font-size: 12px;
+    max-height: 140px;
+    overflow-y: auto;
+}
+
 /* Modals */
 .modal-overlay {
     position: fixed;
