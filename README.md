@@ -3,7 +3,7 @@
 StockFlow is a client-side internal admin platform for an e-commerce business, built strictly with **HTML5, CSS3, and Vanilla JavaScript (ES6+ Modules)** using `localStorage` for persistence. It manages product catalogs, monitors inventory thresholds and stock movement history, processes multi-item customer orders under strict business rules, and displays dynamic analytics and activity logs.
 
 - **GitHub Repository:** https://github.com/Afsana-Jannat/stockflow
-- **Live Demo (GitHub Pages):** https://afsana-jannat.github.io/stockflow/ *(enable GitHub Pages from `Settings → Pages → Deploy from branch: main / (root)`)*
+- **Live Demo (GitHub Pages):** https://afsana-jannat.github.io/stockflow/
 
 ---
 
